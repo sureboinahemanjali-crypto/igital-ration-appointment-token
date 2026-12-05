@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transaction History</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .history-heading { margin-bottom: 6px; }
+
+    .history-subtitle {
+      color: #647067;
+      margin-top: 0;
+      line-height: 1.5;
+    }
+
+    .history-card {
+      background: #fff;
+      padding: 22px;
+      margin-top: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.07);
+      border: 1px solid #e5ebe6;
+    }
+
+    .booking-list {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .booking-card {
+      border: 1px solid #e1e9e3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .booking-header {
+      background: #edf5ef;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .token-label {
+      color: #587061;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 5px;
+    }
+
+    .token-number {
+      color: #175c3e;
+      font-size: 17px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 20px;
+      background: #d9f1e1;
+      color: #17653e;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .status-cancelled,
+    .status-missed {
+      background: #fde7e7;
+      color: #a52b2b;
+    }
+
+    .status-completed,
+    .status-collected {
+      background: #e3e9fb;
+      color: #334f9b;
+    }
+
+    .booking-info {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 14px;
+      padding: 18px 16px;
+      border-bottom: 1px solid #edf0ed;
+    }
+
+    .info-item { min-width: 0; }
+
+    .info-label {
+      color: #718076;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .info-value {
+      color: #26382d;
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .section-title {
+      font-size: 15px;
+      color: #285a40;
+      margin: 0 0 12px;
+    }
+
+    .ration-section { padding: 18px 16px; }
+
+    .ration-items {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 10px;
+    }
+
+    .ration-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f6f9f6;
+      border: 1px solid #e8eee9;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .ration-name {
+      color: #536358;
+      font-size: 13px;
+    }
+
+    .ration-quantity {
+      color: #204d35;
+      font-weight: 700;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .amount-row {
+      margin: 0 16px 16px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #e8f2eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .amount-label {
+      color: #315541;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .amount-value {
+      color: #175c3e;
+      font-size: 19px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px 12px;
+      color: #657168;
+      line-height: 1.6;
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .dashboard-link {
+      display: block;
+      width: fit-content;
+      margin: 26px auto 8px;
+      padding: 8px 12px;
+      color: #174f3a;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: color .2s ease, background .2s ease;
+    }
+
+    .dashboard-link:hover {
+      color: #267a54;
+      background: #e8f1eb;
+    }
+
+    .dashboard-link:focus-visible {
+      outline: 2px solid #267a54;
+      outline-offset: 3px;
+    }
+
+    .retry-button {
+      margin-top: 12px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #175c3e;
+      color: white;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .history-card { padding: 13px; }
+      .booking-header { padding: 13px; }
+      .booking-info { padding: 14px 12px; gap: 13px 10px; }
+      .ration-section { padding: 15px 12px; }
+      .ration-items { gap: 8px; }
+      .ration-item { padding: 10px 8px; }
+      .amount-row { margin: 0 12px 12px; padding: 13px 10px; }
+      .amount-value { font-size: 17px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2 class="history-heading">Transaction History</h2>
+
+    <p class="history-subtitle">
+      View your previous ration appointments and booking details.
+    </p>
+
+    <div class="history-card">
+      <div id="historyContent" aria-live="polite">
+        Loading transaction history...
+      </div>
+    </div>
+
+    <a href="dashboard.html" class="dashboard-link">
+      Back to Dashboard
+    </a>
+  </div>
+
+  <script>
+    const API_URL = "http://192.168.1.16:8080/api/appointments";
+
+    let user = null;
+
+    try {
+      user = JSON.parse(sessionStorage.getItem("user") || "null");
+    } catch (error) {
+      user = null;
+    }
+
+    if (!user || !user.rationCardNo) {
+      window.location.href = "login.html";
+    } else {
+      showHistory();
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function formatAmount(booking) {
+      const amount = Number(booking.totalAmount ?? 0);
+
+      return Number.isFinite(amount) && amount >= 0
+        ? amount.toFixed(2)
+        : "0.00";
+    }
+
+    function formatStatus(status) {
+      return String(status || "BOOKED").trim().toUpperCase();
+    }
+
+    function statusClass(status) {
+      const value = formatStatus(status);
+
+      if (value.includes("CANCEL") || value.includes("MISSED")) {
+        return "status-cancelled";
+      }
+
+      if (value.includes("COMPLETED") || value.includes("COLLECTED")) {
+        return "status-completed";
+      }
+
+      return "";
+    }
+
+    function displayDate(date) {
+      if (!date) return "N/A";
+
+      const parts = String(date).split("-");
+
+      return parts.length === 3
+        ? `${parts[2]}-${parts[1]}-${parts[0]}`
+        : String(date);
+    }
+
+    function getItems(booking) {
+      if (!Array.isArray(booking.items)) return [];
+
+      return booking.items.map(item => {
+        if (typeof item === "string") {
+          const separator = item.indexOf(":");
+
+          if (separator === -1) {
+            return { name: item, quantity: "0 kg" };
+          }
+
+          return {
+            name: item.substring(0, separator).trim(),
+            quantity: item.substring(separator + 1).trim()
+          };
+        }
+
+        return {
+          name: item.name || item.item || "Item",
+          quantity: `${item.quantity ?? item.kgs ?? item.kg ?? 0} kg`
+        };
+      });
+    }
+
+    async function showHistory() {
+      const content = document.getElementById("historyContent");
+
+      content.innerHTML =
+        '<p class="empty">Loading transaction history...</p>';
+
+      try {
+        const cardNo = String(user.rationCardNo).trim();
+
+        const response = await fetch(
+          `${API_URL}/history?rationCardNo=${encodeURIComponent(cardNo)}`
+        );
+
+        if (!response.ok) {
+          throw new Error(`Server returned status ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+          content.innerHTML = `
+            <div class="empty">
+              <div class="empty-icon" aria-hidden="true">📋</div>
+              <strong>No transaction history found</strong>
+              <p>Please book an appointment to see your booking details here.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const cardNoUpper = cardNo.toUpperCase();
+
+        const myBookings = data.filter(booking =>
+          String(booking.rationCardNo || "").trim().toUpperCase()
+            === cardNoUpper
+        );
+
+        if (myBookings.length === 0) {
+          content.innerHTML = `
+            <div class="empty">
+              <div class="empty-icon" aria-hidden="true">📋</div>
+              <strong>No transaction history found</strong>
+              <p>No appointments are saved for this ration card.</p>
+            </div>
+          `;
+          return;
+        }
+
+        myBookings.sort((a, b) =>
+          String(b.appointmentDate || "")
+            .localeCompare(String(a.appointmentDate || ""))
+        );
+
+        const bookingCards = myBookings.map(booking => {
+          const status = formatStatus(booking.status);
+          const badgeClass = statusClass(status);
+          const items = getItems(booking);
+
+          const itemHTML = items.length
+            ? items.map(item => `
+                <div class="ration-item">
+                  <span class="ration-name">
+                    ${escapeHTML(item.name)}
+                  </span>
+                  <span class="ration-quantity">
+                    ${escapeHTML(item.quantity)}
+                  </span>
+                </div>
+              `).join("")
+            : '<p>No ration items recorded.</p>';
+
+          return `
+            <article class="booking-card">
+              <div class="booking-header">
+                <div>
+                  <div class="token-label">Token Number</div>
+                  <div class="token-number">
+                    ${escapeHTML(booking.tokenNumber || "N/A")}
+                  </div>
+                </div>
+
+                <span class="status-badge ${badgeClass}">
+                  ${escapeHTML(status)}
+                </span>
+              </div>
+
+              <div class="booking-info">
+                <div class="info-item">
+                  <div class="info-label">Appointment Date</div>
+                  <div class="info-value">
+                    ${escapeHTML(displayDate(booking.appointmentDate))}
+                  </div>
+                </div>
+
+                <div class="info-item">
+                  <div class="info-label">Time Slot</div>
+                  <div class="info-value">
+                    ${escapeHTML(booking.timeSlot || "N/A")}
+                  </div>
+                </div>
+
+                <div class="info-item">
+                  <div class="info-label">Shop Number</div>
+                  <div class="info-value">
+                    ${escapeHTML(booking.shopNumber || "N/A")}
+                  </div>
+                </div>
+
+                <div class="info-item">
+                  <div class="info-label">Collection Time</div>
+                  <div class="info-value">
+                    ${escapeHTML(booking.collectionTime || "N/A")}
+                  </div>
+                </div>
+              </div>
+
+              <div class="ration-section">
+                <h3 class="section-title">Selected Ration Items</h3>
+                <div class="ration-items">
+                  ${itemHTML}
+                </div>
+              </div>
+
+              <div class="amount-row">
+                <span class="amount-label">Estimated Amount</span>
+                <span class="amount-value">
+                  ₹${formatAmount(booking)}
+                </span>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        content.innerHTML = `
+          <p class="history-subtitle">
+            Total appointments: <strong>${myBookings.length}</strong>
+          </p>
+          <div class="booking-list">
+            ${bookingCards}
+          </div>
+        `;
+
+      } catch (error) {
+        console.error("Transaction history error:", error);
+
+        content.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon" aria-hidden="true">⚠️</div>
+            <strong>Unable to load transaction history</strong>
+            <p>Make sure Spring Boot is running on port 8080 and try again.</p>
+            <button class="retry-button" type="button" onclick="showHistory()">
+              Try Again
+            </button>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

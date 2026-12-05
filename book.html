@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Ration Appointment</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Roboto, Arial, sans-serif;
+}
+
+body {
+    background: #f5f6f0;
+    color: #263b32;
+    padding: 20px 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 15px auto;
+    background: #fff;
+    padding: 32px;
+    border-radius: 20px;
+    box-shadow: 0 5px 22px rgba(38,74,63,0.08);
+    border: 1px solid #e3e9e3;
+}
+
+/* HEADER */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.brand-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e6efe9;
+    border-radius: 16px;
+    font-size: 28px;
+    margin: 0 auto 14px;
+}
+
+h1 {
+    color: #264a3f;
+    font-size: 1.8rem;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    color: #68756e;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* SECTIONS */
+
+h2 {
+    color: #264a3f;
+    font-size: 1.1rem;
+    margin: 28px 0 17px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e1e8e2;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #42584c;
+}
+
+/* INPUTS AND DROPDOWNS */
+
+input, select {
+    width: 100%;
+    min-height: 50px;
+    padding: 14px 16px;
+    border: 1px solid #cbd5ce;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 500;
+    background: #fff;
+    color: #263b32;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #264a3f;
+    box-shadow: 0 0 0 3px rgba(38,74,63,0.09);
+}
+
+input[readonly] {
+    background: #f0f3ef;
+    color: #52645a;
+}
+
+/* RATION ITEMS */
+
+.items {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.item-card {
+    width: 100%;
+    border: 1px solid #dce5dd;
+    border-radius: 14px;
+    padding: 19px;
+    background: #fbfcfa;
+    transition: border 0.2s, background 0.2s;
+}
+
+.item-card:hover {
+    border-color: #9db5a5;
+    background: #f7faf6;
+}
+
+.item-card label {
+    display: block;
+    margin-bottom: 8px;
+    color: #264a3f;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.price {
+    color: #68756e;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+}
+
+/* QUANTITY DROPDOWNS */
+
+select.quantity {
+    min-height: 54px;
+    padding: 14px 16px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #264a3f;
+    background-color: #fff;
+    border: 1px solid #b9cabe;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+select option {
+    font-size: 18px;
+    color: #263b32;
+    background: #fff;
+}
+
+/* AMOUNT */
+
+.amount-box {
+    margin-top: 28px;
+    padding: 25px 20px;
+    background: #eaf2eb;
+    border: 1px solid #d5e4d7;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.amount-box p {
+    font-size: 0.9rem;
+    color: #53665a;
+    margin-bottom: 8px;
+}
+
+.amount {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #264a3f;
+}
+
+/* MESSAGES */
+
+.message {
+    display: none;
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    line-height: 1.5;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.error {
+    display: block;
+    background: #fdeaea;
+    color: #a12626;
+}
+
+.success {
+    display: block;
+    background: #e8f5e9;
+    color: #205b31;
+}
+
+/* BUTTON */
+
+button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px;
+    border: none;
+    border-radius: 30px;
+    background: #264a3f;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+button:hover {
+    background: #1b3a31;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    background: #89968e;
+    cursor: not-allowed;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        margin: 8px auto;
+        padding: 22px 16px;
+        border-radius: 16px;
+    }
+
+    h1 {
+        font-size: 1.45rem;
+    }
+
+    .subtitle {
+        font-size: 0.82rem;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .item-card {
+        padding: 17px;
+    }
+
+    select.quantity {
+        min-height: 52px;
+        font-size: 17px;
+    }
+
+    .amount {
+        font-size: 1.8rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="page-header">
+        <div class="brand-icon">🌾</div>
+        <h1>Book Ration Appointment</h1>
+        <p class="subtitle">
+            Select your ration items and book your collection slot.
+        </p>
+    </header>
+
+    <form id="bookingForm">
+
+        <h2>Beneficiary Details</h2>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label for="name">Beneficiary Name</label>
+                <input type="text" id="name" readonly>
+            </div>
+
+            <div class="field">
+                <label for="rationCardNo">Ration Card Number</label>
+                <input type="text" id="rationCardNo" readonly>
+            </div>
+
+            <div class="field">
+                <label for="phone">Mobile Number</label>
+                <input type="text" id="phone" readonly>
+            </div>
+
+            <div class="field">
+                <label for="shopNumber">Ration Shop Number</label>
+                <input type="text" id="shopNumber" value="102" readonly>
+            </div>
+
+        </div>
+
+        <h2>Select Ration Items</h2>
+
+        <div class="items">
+
+            <div class="item-card">
+                <label for="rice">🌾 Rice</label>
+                <p class="price">₹0 per kg</p>
+                <select id="rice" class="quantity">
+                    <option value="0">0 kg</option>
+                    <option value="1">1 kg</option>
+                    <option value="2">2 kg</option>
+                    <option value="3">3 kg</option>
+                    <option value="4">4 kg</option>
+                    <option value="5">5 kg</option>
+                    <option value="10">10 kg</option>
+                    <option value="15">15 kg</option>
+                    <option value="20">20 kg</option>
+                    <option value="25">25 kg</option>
+                </select>
+            </div>
+
+            <div class="item-card">
+                <label for="wheat">🌾 Wheat</label>
+                <p class="price">₹16 per kg</p>
+                <select id="wheat" class="quantity">
+                    <option value="0">0 kg</option>
+                    <option value="1">1 kg</option>
+                    <option value="2">2 kg</option>
+                    <option value="3">3 kg</option>
+                    <option value="4">4 kg</option>
+                    <option value="5">5 kg</option>
+                    <option value="10">10 kg</option>
+                </select>
+            </div>
+
+            <div class="item-card">
+                <label for="sugar">🍚 Sugar</label>
+                <p class="price">₹34 per kg</p>
+                <select id="sugar" class="quantity">
+                    <option value="0">0 kg</option>
+                    <option value="1">1 kg</option>
+                    <option value="2">2 kg</option>
+                    <option value="3">3 kg</option>
+                    <option value="4">4 kg</option>
+                    <option value="5">5 kg</option>
+                </select>
+            </div>
+
+            <div class="item-card">
+                <label for="dal">🥣 Dal</label>
+                <p class="price">₹67 per kg</p>
+                <select id="dal" class="quantity">
+                    <option value="0">0 kg</option>
+                    <option value="1">1 kg</option>
+                    <option value="2">2 kg</option>
+                    <option value="3">3 kg</option>
+                    <option value="4">4 kg</option>
+                    <option value="5">5 kg</option>
+                </select>
+            </div>
+
+        </div>
+
+        <h2>Appointment Details</h2>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label for="appointmentDate">Select Date</label>
+                <input type="date" id="appointmentDate" required>
+            </div>
+
+            <div class="field">
+                <label for="timeSlot">Select Time Slot</label>
+                <select id="timeSlot" required>
+                    <option value="">Select time slot</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="amount-box">
+            <p>Estimated Amount</p>
+            <div class="amount" id="totalAmount">₹0</div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <button type="submit" id="bookButton">
+            Confirm Appointment
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+
+const API_URL = "http://192.168.1.16:8080/api/appointments";
+
+const user = JSON.parse(
+    sessionStorage.getItem("user") || "null"
+);
+
+const nameInput = document.getElementById("name");
+const cardInput = document.getElementById("rationCardNo");
+const phoneInput = document.getElementById("phone");
+const dateInput = document.getElementById("appointmentDate");
+const slotSelect = document.getElementById("timeSlot");
+const form = document.getElementById("bookingForm");
+const button = document.getElementById("bookButton");
+const message = document.getElementById("message");
+
+let bookingBlocked = false;
+
+/* APPOINTMENT SLOTS */
+
+const slotOptions = [
+    {
+        value: "09:00 AM - 12:00 PM",
+        startHour: 9
+    },
+    {
+        value: "02:00 PM - 07:00 PM",
+        startHour: 14
+    }
+];
+
+/* SHOW MESSAGE */
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+/* TODAY'S DATE */
+
+function getToday() {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+/* TOMORROW'S DATE */
+
+function getTomorrow() {
+    const tomorrow = new Date();
+
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const year = tomorrow.getFullYear();
+    const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+    const day = String(tomorrow.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+/* AVAILABLE SLOTS */
+
+function getAvailableSlots(selectedDate) {
+
+    const today = getToday();
+
+    if (selectedDate !== today) {
+        return slotOptions;
+    }
+
+    const now = new Date();
+
+    const currentMinutes =
+        now.getHours() * 60 + now.getMinutes();
+
+    return slotOptions.filter(slot => {
+
+        const startMinutes = slot.startHour * 60;
+
+        return currentMinutes < startMinutes;
+
+    });
+}
+
+/* UPDATE DATE AND TIME OPTIONS */
+
+function updateAvailableSlots() {
+
+    const today = getToday();
+
+    const todaySlots = getAvailableSlots(today);
+
+    dateInput.min = todaySlots.length > 0
+        ? today
+        : getTomorrow();
+
+    if (!dateInput.value || dateInput.value < dateInput.min) {
+        dateInput.value = "";
+    }
+
+    const selectedDate = dateInput.value;
+
+    slotSelect.innerHTML =
+        '<option value="">Select time slot</option>';
+
+    if (!selectedDate) {
+        return;
+    }
+
+    const availableSlots = getAvailableSlots(selectedDate);
+
+    availableSlots.forEach(slot => {
+
+        const option = document.createElement("option");
+
+        option.value = slot.value;
+        option.textContent = slot.value;
+
+        slotSelect.appendChild(option);
+
+    });
+}
+
+/* LOAD USER DETAILS */
+
+if (user) {
+
+    nameInput.value = user.name || "";
+    cardInput.value = user.rationCardNo || "";
+    phoneInput.value = user.phone || user.mobile || "";
+
+} else {
+
+    window.location.href = "login.html";
+
+}
+
+/* DATE EVENTS */
+
+dateInput.addEventListener("change", function() {
+
+    updateAvailableSlots();
+
+    if (dateInput.value) {
+        showMessage("", "");
+    }
+
+});
+
+updateAvailableSlots();
+
+/* CALCULATE TOTAL */
+
+function calculateTotal() {
+
+    const rice = Number(document.getElementById("rice").value);
+    const wheat = Number(document.getElementById("wheat").value);
+    const sugar = Number(document.getElementById("sugar").value);
+    const dal = Number(document.getElementById("dal").value);
+
+    const total =
+        (rice * 0) +
+        (wheat * 16) +
+        (sugar * 34) +
+        (dal * 67);
+
+    document.getElementById("totalAmount").textContent =
+        "₹" + total.toFixed(2);
+
+    return total;
+}
+
+/* ITEM QUANTITY EVENTS */
+
+document.querySelectorAll(".quantity").forEach(select => {
+
+    select.addEventListener("change", calculateTotal);
+
+});
+
+/* CHECK EXISTING APPOINTMENT */
+
+async function checkExistingAppointment() {
+
+    const rationCardNo = cardInput.value.trim();
+
+    if (!rationCardNo) return;
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/history?rationCardNo=${encodeURIComponent(rationCardNo)}`
+        );
+
+        if (!response.ok) return;
+
+        const appointments = await response.json();
+
+        const activeAppointment =
+            Array.isArray(appointments) &&
+            appointments.some(a =>
+                String(a.status).toUpperCase() === "BOOKED"
+            );
+
+        if (activeAppointment) {
+
+            bookingBlocked = true;
+
+            button.disabled = true;
+
+            showMessage(
+                "You already have an active appointment. Please complete that appointment before booking another one.",
+                "error"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Could not check appointment history:",
+            error
+        );
+
+    }
+}
+
+checkExistingAppointment();
+
+/* BOOK APPOINTMENT */
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (bookingBlocked) {
+
+        showMessage(
+            "You already have an active appointment.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const rationCardNo = cardInput.value.trim();
+    const phone = phoneInput.value.trim();
+
+    const shopNumber =
+        document.getElementById("shopNumber").value;
+
+    const appointmentDate = dateInput.value;
+    const timeSlot = slotSelect.value;
+
+    if (!rationCardNo) {
+
+        showMessage(
+            "Please login first to book an appointment.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (!appointmentDate || !timeSlot) {
+
+        showMessage(
+            "Please select appointment date and time slot.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    if (appointmentDate < dateInput.min) {
+
+        showMessage(
+            "Please select an available appointment date.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const availableSlots =
+        getAvailableSlots(appointmentDate);
+
+    const slotIsAvailable =
+        availableSlots.some(slot => slot.value === timeSlot);
+
+    if (!slotIsAvailable) {
+
+        updateAvailableSlots();
+
+        showMessage(
+            "This appointment time has already passed. Please select another slot or date.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    /* SELECTED ITEMS */
+
+    const items = [];
+
+    const quantities = {
+        Rice: Number(document.getElementById("rice").value),
+        Wheat: Number(document.getElementById("wheat").value),
+        Sugar: Number(document.getElementById("sugar").value),
+        Dal: Number(document.getElementById("dal").value)
+    };
+
+    for (const [item, quantity] of Object.entries(quantities)) {
+
+        if (quantity > 0) {
+            items.push(`${item}: ${quantity} kg`);
+        }
+
+    }
+
+    if (items.length === 0) {
+
+        showMessage(
+            "Please select at least one ration item.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const totalAmount = calculateTotal();
+
+    const bookingData = {
+
+        rationCardNo: rationCardNo,
+        phone: phone,
+        shopNumber: shopNumber,
+        appointmentDate: appointmentDate,
+        timeSlot: timeSlot,
+        items: items,
+        totalAmount: totalAmount
+
+    };
+
+    button.disabled = true;
+    button.textContent = "Booking...";
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(bookingData)
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            if (response.status === 409) {
+                bookingBlocked = true;
+            }
+
+            showMessage(
+                result.message || "Appointment booking failed.",
+                "error"
+            );
+
+            button.disabled = bookingBlocked;
+            button.textContent = "Confirm Appointment";
+
+            return;
+
+        }
+
+        /* SAVE BOOKING DETAILS */
+
+        const bookingDetails = {
+
+            ...result,
+
+            rationCardNo: rationCardNo,
+            phone: phone,
+            shopNumber: shopNumber,
+
+            appointmentDate:
+                result.appointmentDate || appointmentDate,
+
+            timeSlot:
+                result.timeSlot || timeSlot,
+
+            items:
+                result.items || items,
+
+            totalAmount:
+                result.totalAmount ?? totalAmount
+
+        };
+
+        sessionStorage.setItem(
+            "latestTokenNumber",
+            bookingDetails.tokenNumber
+        );
+
+        localStorage.setItem(
+            "rationBookingDetails",
+            JSON.stringify(bookingDetails)
+        );
+
+        localStorage.setItem(
+            "myToken",
+            JSON.stringify(bookingDetails)
+        );
+
+        /* SAVE TRANSACTION HISTORY */
+
+        let history = [];
+
+        try {
+
+            history = JSON.parse(
+                localStorage.getItem("rationBookingHistory") || "[]"
+            );
+
+            if (!Array.isArray(history)) {
+                history = [];
+            }
+
+        } catch (error) {
+
+            history = [];
+
+        }
+
+        history.unshift(bookingDetails);
+
+        localStorage.setItem(
+            "rationBookingHistory",
+            JSON.stringify(history)
+        );
+
+        showMessage(
+            "Appointment booked successfully! Your token number is " +
+            bookingDetails.tokenNumber,
+            "success"
+        );
+
+        button.textContent = "Booking Successful";
+
+        /* REDIRECT TO TOKEN PAGE */
+
+        setTimeout(function() {
+
+            window.location.href = "token.html";
+
+        }, 1500);
+
+    } catch (error) {
+
+        console.error("Booking error:", error);
+
+        showMessage(
+            "Unable to connect to the backend. Please check whether Spring Boot is running.",
+            "error"
+        );
+
+        button.disabled = false;
+        button.textContent = "Confirm Appointment";
+
+    }
+
+});
+
+calculateTotal();
+
+</script>
+
+</body>
+</html>

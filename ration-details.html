@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ration Details</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .ration-card {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .ration-card p {
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .item-row,
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .total-row {
+      font-size: 19px;
+      font-weight: bold;
+      border-bottom: none;
+    }
+
+    #message {
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .dashboard-link {
+      display: block;
+      width: fit-content;
+      margin: 26px auto 8px;
+      padding: 8px 12px;
+      color: #174f3a;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .dashboard-link:hover {
+      color: #267a54;
+      background: #e8f1eb;
+    }
+
+    .dashboard-link:focus-visible {
+      outline: 2px solid #267a54;
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Ration Details</h2>
+
+    <div class="ration-card">
+      <h3>Beneficiary Details</h3>
+      <p>Name: <span id="userName">Not available</span></p>
+      <p>Ration Card Number: <span id="cardNumber">Not available</span></p>
+      <p>Mobile Number: <span id="mobileNumber">Not available</span></p>
+    </div>
+
+    <div class="ration-card">
+      <h3>Selected Ration Items</h3>
+
+      <div class="item-row">
+        <span>Rice</span>
+        <strong id="rice">—</strong>
+      </div>
+
+      <div class="item-row">
+        <span>Wheat</span>
+        <strong id="wheat">—</strong>
+      </div>
+
+      <div class="item-row">
+        <span>Sugar</span>
+        <strong id="sugar">—</strong>
+      </div>
+
+      <div class="item-row">
+        <span>Dal</span>
+        <strong id="dal">—</strong>
+      </div>
+
+      <div class="total-row">
+        <span>Total Amount</span>
+        <span>₹<span id="totalAmount">0.00</span></span>
+      </div>
+
+      <p>
+        <strong>Status:</strong>
+        <span id="bookingStatus">—</span>
+      </p>
+
+      <p id="message" role="status" aria-live="polite">
+        Loading appointment details...
+      </p>
+    </div>
+
+    <a href="dashboard.html" class="dashboard-link">
+      Back to Dashboard
+    </a>
+  </div>
+
+  <script>
+    const API_URL = "http://192.168.1.16:8080/api/appointments";
+
+    let user = {};
+
+    try {
+      user = JSON.parse(sessionStorage.getItem("user") || "{}");
+    } catch (error) {
+      user = {};
+    }
+
+    document.getElementById("userName").textContent =
+      user.name || "Not available";
+
+    // Do not use the beneficiary name as the ration card number.
+    const cardNo = String(
+      user.rationCardNo || user.rationCardNumber || ""
+    ).trim();
+
+    document.getElementById("cardNumber").textContent =
+      cardNo || "Not available";
+
+    document.getElementById("mobileNumber").textContent =
+      user.phone || user.mobile || "Not available";
+
+    function showQuantity(id, quantity) {
+      document.getElementById(id).textContent =
+        quantity + " kg";
+    }
+
+    function parseItems(items) {
+      const quantities = {
+        rice: 0,
+        wheat: 0,
+        sugar: 0,
+        dal: 0
+      };
+
+      if (!Array.isArray(items)) {
+        return quantities;
+      }
+
+      items.forEach(item => {
+        let name = "";
+        let quantity = 0;
+
+        if (typeof item === "string") {
+          const match = item.match(
+            /^\s*(Rice|Wheat|Sugar|Dal)\s*[:=-]?\s*(\d+(?:\.\d+)?)\s*(?:kg)?\s*$/i
+          );
+
+          if (match) {
+            name = match[1].toLowerCase();
+            quantity = Number(match[2]);
+          }
+        } else if (item && typeof item === "object") {
+          name = String(
+            item.name || item.item || ""
+          ).toLowerCase();
+
+          quantity = Number(
+            item.quantity ?? item.kgs ?? item.kg ?? 0
+          );
+        }
+
+        if (
+          Object.prototype.hasOwnProperty.call(quantities, name) &&
+          Number.isFinite(quantity) &&
+          quantity >= 0
+        ) {
+          quantities[name] = quantity;
+        }
+      });
+
+      return quantities;
+    }
+
+    async function loadRationDetails() {
+      const message = document.getElementById("message");
+
+      if (!cardNo) {
+        message.textContent =
+          "Ration card number is missing from your login details. Please check the login/register data.";
+        return;
+      }
+
+      try {
+        // IMPORTANT: This URL matches the controller's
+        // @GetMapping("/history/{rationCardNo}") endpoint.
+        const response = await fetch(
+          API_URL + "/history/" + encodeURIComponent(cardNo)
+        );
+
+        const text = await response.text();
+        let result;
+
+        try {
+          result = text ? JSON.parse(text) : null;
+        } catch {
+          throw new Error(
+            "Server returned an invalid response. Check the backend."
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            (result && result.message) ||
+            "HTTP error " + response.status
+          );
+        }
+
+        if (!Array.isArray(result) || result.length === 0) {
+          message.textContent =
+            "No appointment found for this ration card.";
+          return;
+        }
+
+        const appointment =
+          result.find(item =>
+            String(item.status || "").toUpperCase() === "BOOKED"
+          ) || result[0];
+
+        const quantities = parseItems(appointment.items);
+
+        showQuantity("rice", quantities.rice);
+        showQuantity("wheat", quantities.wheat);
+        showQuantity("sugar", quantities.sugar);
+        showQuantity("dal", quantities.dal);
+
+        const amount = Number(appointment.totalAmount);
+
+        document.getElementById("totalAmount").textContent =
+          Number.isFinite(amount) ? amount.toFixed(2) : "0.00";
+
+        document.getElementById("bookingStatus").textContent =
+          appointment.status || "Not available";
+
+        if (appointment.phone) {
+          document.getElementById("mobileNumber").textContent =
+            user.phone || user.mobile || appointment.phone;
+        }
+
+        message.textContent =
+          "Appointment details loaded successfully.";
+
+      } catch (error) {
+        console.error("Ration Details error:", error);
+
+        message.textContent =
+          "Could not load appointment details: " + error.message;
+      }
+    }
+
+    loadRationDetails();
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ration Details</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <div class="lang">
+      <button type="button" onclick="setLang('en')">English</button>
+      <button type="button" onclick="setLang('te')">తెలుగు</button>
+    </div>
+
+    <header>
+      <h1>Ration Details</h1>
+      <p>View your registered beneficiary information.</p>
+    </header>
+
+    <div class="card">
+      <h2>Beneficiary Information</h2>
+
+      <p><strong>Name:</strong> <span id="name">Loading...</span></p>
+      <p><strong>Ration Card Number:</strong> <span id="cardNo">Loading...</span></p>
+      <p><strong>Registered Mobile:</strong> <span id="mobile">Not available</span></p>
+
+      <hr>
+
+      <h2>Monthly Ration Items</h2>
+      <p class="msg">
+        Actual quota and prices must be confirmed with the ration shop or official records.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Monthly Quota</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rice</td>
+              <td id="riceQuota">Not available</td>
+              <td id="ricePrice">Not available</td>
+            </tr>
+            <tr>
+              <td>Wheat</td>
+              <td id="wheatQuota">Not available</td>
+              <td id="wheatPrice">Not available</td>
+            </tr>
+            <tr>
+              <td>Sugar</td>
+              <td id="sugarQuota">Not available</td>
+              <td id="sugarPrice">Not available</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p id="status" class="msg">
+        Showing registered account details.
+      </p>
+
+      <a class="link" href="dashboard.html">Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script>
+    const user = JSON.parse(sessionStorage.getItem("user") || "null");
+
+    if (!user) {
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("name").textContent =
+        user.name || "Not available";
+
+      document.getElementById("cardNo").textContent =
+        user.rationCardNo || "Not available";
+
+      document.getElementById("mobile").textContent =
+        user.mobile || user.mobileNumber || "Not available";
+    }
+
+    // Do not display invented quota or prices.
+    // Connect an official ration-details API when available.
+  </script>
+</body>
+</html>

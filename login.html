@@ -1,0 +1,881 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Ration Appointment - Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Roboto, Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #f5f6f0;
+    color: #263b32;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 15px;
+}
+
+.container {
+    width: 100%;
+    max-width: 950px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(38,74,63,0.09);
+}
+
+/* LEFT WELCOME PANEL */
+
+.welcome-panel {
+    background: #264a3f;
+    color: white;
+    padding: 55px 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 520px;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    background: rgba(255,255,255,0.14);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+    margin-bottom: 28px;
+}
+
+.welcome-panel h1 {
+    font-size: 2rem;
+    line-height: 1.3;
+    margin-bottom: 15px;
+}
+
+.welcome-panel p {
+    color: #dce8df;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+.welcome-art {
+    font-size: 5rem;
+    margin-top: 35px;
+    text-align: center;
+}
+
+/* LOGIN PANEL */
+
+.login-panel {
+    padding: 55px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-heading {
+    margin-bottom: 28px;
+}
+
+.login-heading h2 {
+    color: #1b3a31;
+    font-size: 1.8rem;
+    margin-bottom: 9px;
+}
+
+.login-heading p {
+    color: #68756e;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.field {
+    margin-bottom: 19px;
+}
+
+label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #42584c;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5ce;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    color: #263b32;
+    background: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: #264a3f;
+    box-shadow: 0 0 0 3px rgba(38,74,63,0.09);
+}
+
+.pw-wrap {
+    position: relative;
+}
+
+.pw-wrap input {
+    padding-right: 65px;
+}
+
+.pw-wrap button {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #264a3f;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px;
+    width: auto;
+    margin: 0;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 30px;
+    background: #264a3f;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.login-btn:hover {
+    background: #1b3a31;
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#msg {
+    margin-top: 14px;
+    color: #b3261e;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.link {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #264a3f;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+/* POPUPS */
+
+.popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 15px;
+}
+
+.popup-box {
+    background: white;
+    width: 100%;
+    max-width: 380px;
+    padding: 25px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+.popup-box h2 {
+    color: #264a3f;
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+}
+
+.popup-box p {
+    color: #555;
+    margin-bottom: 18px;
+    line-height: 1.5;
+    font-size: 0.9rem;
+}
+
+.saved-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.saved-account:hover {
+    background: #f0f5f1;
+}
+
+.account-icon {
+    width: 40px;
+    height: 40px;
+    background: #264a3f;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.account-info {
+    flex: 1;
+}
+
+.account-info strong,
+.account-info small {
+    display: block;
+}
+
+.account-info small {
+    color: #666;
+    margin-top: 4px;
+}
+
+.remove-account {
+    border: none;
+    background: none;
+    color: #c0392b;
+    cursor: pointer;
+    width: auto;
+    margin: 0;
+    padding: 5px;
+}
+
+.popup-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.popup-buttons button,
+.cancel-account-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.save-btn {
+    background: #264a3f;
+    color: white;
+}
+
+.cancel-btn {
+    background: #e8e8e8;
+    color: #333;
+}
+
+.cancel-account-btn {
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .container {
+        max-width: 430px;
+        grid-template-columns: 1fr;
+        border-radius: 18px;
+    }
+
+    .welcome-panel {
+        min-height: auto;
+        padding: 27px 25px;
+    }
+
+    .logo {
+        width: 48px;
+        height: 48px;
+        font-size: 27px;
+        margin-bottom: 15px;
+    }
+
+    .welcome-panel h1 {
+        font-size: 1.5rem;
+    }
+
+    .welcome-panel p {
+        font-size: 0.84rem;
+    }
+
+    .welcome-art {
+        display: none;
+    }
+
+    .login-panel {
+        padding: 30px 24px;
+    }
+
+    .login-heading h2 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <section class="welcome-panel">
+
+        <div class="logo">🌾</div>
+
+        <h1>Digital Ration Appointment</h1>
+
+        <p>
+            A simple and convenient way to manage
+            your ration appointments. Book your slot
+            and collect your essentials without waiting
+            in long queues.
+        </p>
+
+        <div class="welcome-art">🛒</div>
+
+    </section>
+
+    <section class="login-panel">
+
+        <div class="login-heading">
+            <h2>Welcome Back!</h2>
+            <p>Login to continue to your ration account.</p>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+
+            <div class="field">
+                <label for="card">Ration Card Number</label>
+
+                <input
+                    type="text"
+                    id="card"
+                    name="ration_card_login"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+
+                <div class="pw-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        name="ration_password_login"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button type="button" onclick="togglePassword(this)">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button class="login-btn" type="submit" id="loginBtn">
+                Login
+            </button>
+
+            <div id="msg"></div>
+
+            <a class="link" href="register.html">
+                New Beneficiary? Register
+            </a>
+
+        </form>
+
+    </section>
+
+</div>
+
+
+<!-- CHOOSE SAVED ACCOUNT POPUP -->
+
+<div class="popup-overlay" id="choosePopup">
+
+    <div class="popup-box">
+
+        <h2>Choose an account</h2>
+
+        <p>Select your saved ration account.</p>
+
+        <div id="savedAccountsList"></div>
+
+        <button
+            class="cancel-btn cancel-account-btn"
+            type="button"
+            onclick="useAnotherAccount()">
+            Use another account
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- SAVE ACCOUNT POPUP -->
+
+<div class="popup-overlay" id="savePopup">
+
+    <div class="popup-box">
+
+        <h2>Save Login Details?</h2>
+
+        <p>
+            Save your ration card number and password
+            for faster login next time?
+        </p>
+
+        <div class="popup-buttons">
+
+            <button class="save-btn" type="button" id="saveBtn">
+                Save
+            </button>
+
+            <button class="cancel-btn" type="button" id="notNowBtn">
+                Not now
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "http://192.168.1.16:8080/api/login";
+
+const cardInput = document.getElementById("card");
+const passwordInput = document.getElementById("password");
+const loginForm = document.getElementById("loginForm");
+const msg = document.getElementById("msg");
+
+const choosePopup = document.getElementById("choosePopup");
+const savePopup = document.getElementById("savePopup");
+
+let currentAccount = null;
+let selectedSavedAccount = false;
+let popupHandled = false;
+
+
+// GET SAVED ACCOUNTS
+
+function getSavedAccounts() {
+    try {
+        const accounts = JSON.parse(
+            localStorage.getItem("savedRationAccounts") || "[]"
+        );
+
+        return accounts.filter(function(account) {
+            return account &&
+                typeof account.rationCardNo === "string" &&
+                account.rationCardNo.trim() !== "" &&
+                typeof account.password === "string" &&
+                account.password.length > 0;
+        });
+
+    } catch(error) {
+        return [];
+    }
+}
+
+
+// STORE ACCOUNTS
+
+function storeAccounts(accounts) {
+    localStorage.setItem(
+        "savedRationAccounts",
+        JSON.stringify(accounts)
+    );
+}
+
+
+// SHOW SAVED ACCOUNTS
+
+function showSavedAccounts() {
+
+    if (popupHandled) return;
+
+    const accounts = getSavedAccounts();
+
+    if (accounts.length === 0) return;
+
+    const list = document.getElementById("savedAccountsList");
+    list.innerHTML = "";
+
+    accounts.forEach(function(account) {
+
+        const item = document.createElement("div");
+        item.className = "saved-account";
+
+        const icon = document.createElement("div");
+        icon.className = "account-icon";
+        icon.textContent =
+            (account.name || "U").charAt(0).toUpperCase();
+
+        const info = document.createElement("div");
+        info.className = "account-info";
+
+        const name = document.createElement("strong");
+        name.textContent = account.name || "Ration User";
+
+        const number = document.createElement("small");
+        number.textContent = "Saved ration account";
+
+        info.appendChild(name);
+        info.appendChild(number);
+
+        const remove = document.createElement("button");
+        remove.className = "remove-account";
+        remove.type = "button";
+        remove.textContent = "Remove";
+
+        remove.addEventListener("click", function(event) {
+
+            event.stopPropagation();
+
+            const updated = getSavedAccounts().filter(function(a) {
+                return a.rationCardNo !== account.rationCardNo;
+            });
+
+            storeAccounts(updated);
+
+            if (updated.length === 0) {
+                choosePopup.style.display = "none";
+                popupHandled = true;
+            } else {
+                showSavedAccountsListAgain();
+            }
+        });
+
+        item.appendChild(icon);
+        item.appendChild(info);
+        item.appendChild(remove);
+
+        item.addEventListener("click", function() {
+
+            selectedSavedAccount = true;
+            popupHandled = true;
+
+            cardInput.value = account.rationCardNo;
+            passwordInput.value = account.password;
+
+            choosePopup.style.display = "none";
+            passwordInput.focus();
+        });
+
+        list.appendChild(item);
+    });
+
+    popupHandled = true;
+    choosePopup.style.display = "flex";
+}
+
+
+// REFRESH SAVED ACCOUNT LIST
+
+function showSavedAccountsListAgain() {
+
+    const accounts = getSavedAccounts();
+    const list = document.getElementById("savedAccountsList");
+
+    list.innerHTML = "";
+
+    accounts.forEach(function(account) {
+
+        const item = document.createElement("div");
+        item.className = "saved-account";
+
+        const icon = document.createElement("div");
+        icon.className = "account-icon";
+        icon.textContent =
+            (account.name || "U").charAt(0).toUpperCase();
+
+        const info = document.createElement("div");
+        info.className = "account-info";
+
+        const name = document.createElement("strong");
+        name.textContent = account.name || "Ration User";
+
+        const number = document.createElement("small");
+        number.textContent = "Saved ration account";
+
+        info.appendChild(name);
+        info.appendChild(number);
+
+        const remove = document.createElement("button");
+        remove.className = "remove-account";
+        remove.type = "button";
+        remove.textContent = "Remove";
+
+        remove.onclick = function(event) {
+
+            event.stopPropagation();
+
+            const updated = getSavedAccounts().filter(function(a) {
+                return a.rationCardNo !== account.rationCardNo;
+            });
+
+            storeAccounts(updated);
+
+            if (updated.length === 0) {
+                choosePopup.style.display = "none";
+            } else {
+                showSavedAccountsListAgain();
+            }
+        };
+
+        item.appendChild(icon);
+        item.appendChild(info);
+        item.appendChild(remove);
+
+        item.onclick = function() {
+
+            selectedSavedAccount = true;
+            cardInput.value = account.rationCardNo;
+            passwordInput.value = account.password;
+
+            choosePopup.style.display = "none";
+            passwordInput.focus();
+        };
+
+        list.appendChild(item);
+    });
+}
+
+
+// SAVED ACCOUNT POPUP
+
+cardInput.addEventListener("click", function() {
+
+    if (popupHandled) return;
+
+    if (cardInput.value.trim() !== "") return;
+
+    showSavedAccounts();
+
+});
+
+
+// USE ANOTHER ACCOUNT
+
+function useAnotherAccount() {
+
+    popupHandled = true;
+    selectedSavedAccount = false;
+
+    choosePopup.style.display = "none";
+
+    cardInput.value = "";
+    passwordInput.value = "";
+
+    cardInput.focus();
+}
+
+
+// SHOW / HIDE PASSWORD
+
+function togglePassword(button) {
+
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        button.textContent = "Hide";
+    } else {
+        passwordInput.type = "password";
+        button.textContent = "Show";
+    }
+}
+
+
+// LOGIN
+
+loginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    msg.textContent = "";
+
+    const rationCardNo = cardInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!rationCardNo || !password) {
+        msg.textContent = "Please enter all details.";
+        return;
+    }
+
+    const loginBtn = document.getElementById("loginBtn");
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Please wait...";
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                rationCardNo: rationCardNo,
+                password: password
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            msg.textContent =
+                data.message ||
+                data.error ||
+                "Invalid ration card number or password.";
+
+            return;
+        }
+
+        if (!data || !data.rationCardNo) {
+            msg.textContent = "Invalid login response.";
+            return;
+        }
+
+        sessionStorage.setItem("user", JSON.stringify(data));
+
+        if (selectedSavedAccount) {
+            window.location.href = "dashboard.html";
+            return;
+        }
+
+        currentAccount = {
+            rationCardNo: rationCardNo,
+            password: password,
+            name: data.name || rationCardNo
+        };
+
+        savePopup.style.display = "flex";
+
+    } catch(error) {
+
+        console.error(error);
+
+        msg.textContent =
+            "Backend not connected. Please check Spring Boot.";
+
+    } finally {
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+
+    }
+
+});
+
+
+// SAVE ACCOUNT
+
+document.getElementById("saveBtn").addEventListener("click", function() {
+
+    if (!currentAccount) return;
+
+    const accounts = getSavedAccounts();
+
+    const index = accounts.findIndex(function(account) {
+        return account.rationCardNo === currentAccount.rationCardNo;
+    });
+
+    if (index !== -1) {
+        accounts[index] = currentAccount;
+    } else {
+        accounts.push(currentAccount);
+    }
+
+    storeAccounts(accounts);
+
+    savePopup.style.display = "none";
+
+    window.location.href = "dashboard.html";
+});
+
+
+// NOT NOW
+
+document.getElementById("notNowBtn").addEventListener("click", function() {
+
+    savePopup.style.display = "none";
+
+    window.location.href = "dashboard.html";
+});
+
+
+// CLOSE POPUPS ON PAGE LOAD
+
+window.addEventListener("load", function() {
+
+    choosePopup.style.display = "none";
+    savePopup.style.display = "none";
+
+});
+
+</script>
+
+</body>
+</html>

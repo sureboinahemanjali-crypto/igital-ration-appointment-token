@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ration Details</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .ration-card {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .user-info p,
+    .booking-info p {
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .item-row,
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .total-row {
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      border-bottom: none;
+    }
+
+    #message {
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 480px) {
+      .ration-card {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h2>Ration Details</h2>
+
+    <div class="ration-card">
+      <h3>Beneficiary Details</h3>
+
+      <div class="user-info">
+        <p>Name: <span id="userName">Not available</span></p>
+        <p>Ration Card Number:
+          <span id="cardNumber">Not available</span>
+        </p>
+        <p>Mobile Number:
+          <span id="mobileNumber">Not available</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="ration-card">
+      <h3>Selected Ration Items</h3>
+
+      <div class="booking-info">
+        <div class="item-row">
+          <span>Rice</span>
+          <strong id="rice">Loading...</strong>
+        </div>
+
+        <div class="item-row">
+          <span>Wheat</span>
+          <strong id="wheat">Loading...</strong>
+        </div>
+
+        <div class="item-row">
+          <span>Sugar</span>
+          <strong id="sugar">Loading...</strong>
+        </div>
+
+        <div class="item-row">
+          <span>Dal</span>
+          <strong id="dal">Loading...</strong>
+        </div>
+      </div>
+
+      <div class="total-row">
+        <span>Total Amount</span>
+        <span>₹<span id="totalAmount">0.00</span></span>
+      </div>
+
+      <p>
+        <strong>Status:</strong>
+        <span id="bookingStatus">Loading...</span>
+      </p>
+
+      <p id="message" role="status" aria-live="polite">
+        Loading appointment details...
+      </p>
+    </div>
+
+    <a href="dashboard.html">← Back to Dashboard</a>
+  </div>
+
+  <script>
+    const API_URL = "http://192.168.1.16:8080/api/appointments/history";
+
+    function readStoredObject(storage, key) {
+      try {
+        const value = storage.getItem(key);
+        if (!value) return {};
+
+        const parsed = JSON.parse(value);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function getFirstValue(objects, keys) {
+      for (const obj of objects) {
+        for (const key of keys) {
+          const value = obj[key];
+
+          if (value !== null &&
+              value !== undefined &&
+              String(value).trim() !== "") {
+            return String(value).trim();
+          }
+        }
+      }
+
+      return "";
+    }
+
+    const sessionUser = readStoredObject(sessionStorage, "user");
+    const localUser = readStoredObject(localStorage, "user");
+
+    const userObjects = [sessionUser, localUser];
+
+    const rationCardNo = getFirstValue(userObjects, [
+      "rationCardNo",
+      "rationCardNumber",
+      "cardNumber",
+      "ration_card_no"
+    ]);
+
+    const userName = getFirstValue(userObjects, [
+      "name",
+      "fullName",
+      "userName",
+      "beneficiaryName"
+    ]);
+
+    const phone = getFirstValue(userObjects, [
+      "phone",
+      "mobile",
+      "mobileNumber",
+      "phoneNumber"
+    ]);
+
+    document.getElementById("userName").textContent =
+      userName || "Not available";
+
+    document.getElementById("cardNumber").textContent =
+      rationCardNo || "Not available";
+
+    document.getElementById("mobileNumber").textContent =
+      phone || "Not available";
+
+    function showQuantity(id, quantity) {
+      document.getElementById(id).textContent =
+        quantity === null ? "0 kg" : quantity + " kg";
+    }
+
+    function readQuantities(items) {
+      const quantities = {
+        rice: null,
+        wheat: null,
+        sugar: null,
+        dal: null
+      };
+
+      if (!Array.isArray(items)) {
+        return quantities;
+      }
+
+      items.forEach(item => {
+        if (typeof item !== "string") return;
+
+        // Supports examples:
+        // "Rice: 10 kg", "Wheat 2.0 kg", "Sugar=1", "Dal: 2 kg"
+        const match = item.match(
+          /^\s*(Rice|Wheat|Sugar|Dal)\s*[:=-]?\s*(\d+(?:\.\d+)?)\s*(?:kg)?\s*$/i
+        );
+
+        if (match) {
+          quantities[match[1].toLowerCase()] =
+            Number(match[2]);
+        }
+      });
+
+      return quantities;
+    }
+
+    async function loadRationDetails() {
+      const message = document.getElementById("message");
+
+      if (!rationCardNo) {
+        message.textContent =
+          "Ration card number was not found in saved login details. Please log out and log in again.";
+        document.getElementById("rice").textContent = "No data";
+        document.getElementById("wheat").textContent = "No data";
+        document.getElementById("sugar").textContent = "No data";
+        document.getElementById("dal").textContent = "No data";
+        document.getElementById("bookingStatus").textContent = "Unavailable";
+        return;
+      }
+
+      try {
+        const url = API_URL + "?rationCardNo=" +
+          encodeURIComponent(rationCardNo);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Backend returned status " + response.status);
+        }
+
+        const history = await response.json();
+
+        if (!Array.isArray(history) || history.length === 0) {
+          showQuantity("rice", null);
+          showQuantity("wheat", null);
+          showQuantity("sugar", null);
+          showQuantity("dal", null);
+
+          document.getElementById("totalAmount").textContent = "0.00";
+          document.getElementById("bookingStatus").textContent =
+            "No appointment";
+
+          message.textContent =
+            "No appointment found for ration card " + rationCardNo + ".";
+          return;
+        }
+
+        const latestToken =
+          sessionStorage.getItem("latestTokenNumber") ||
+          localStorage.getItem("latestTokenNumber");
+
+        let appointment = latestToken
+          ? history.find(item => item.tokenNumber === latestToken)
+          : null;
+
+        if (!appointment) {
+          appointment = history.find(item =>
+            String(item.status || "").toUpperCase() === "BOOKED"
+          );
+        }
+
+        if (!appointment) {
+          appointment = history[0];
+        }
+
+        const quantities = readQuantities(appointment.items);
+
+        showQuantity("rice", quantities.rice);
+        showQuantity("wheat", quantities.wheat);
+        showQuantity("sugar", quantities.sugar);
+        showQuantity("dal", quantities.dal);
+
+        const amount = Number(appointment.totalAmount);
+
+        document.getElementById("totalAmount").textContent =
+          Number.isFinite(amount) ? amount.toFixed(2) : "0.00";
+
+        document.getElementById("bookingStatus").textContent =
+          appointment.status || "Not available";
+
+        message.textContent =
+          "Appointment details loaded successfully.";
+
+      } catch (error) {
+        console.error("Ration details error:", error);
+
+        document.getElementById("rice").textContent = "Unavailable";
+        document.getElementById("wheat").textContent = "Unavailable";
+        document.getElementById("sugar").textContent = "Unavailable";
+        document.getElementById("dal").textContent = "Unavailable";
+        document.getElementById("bookingStatus").textContent =
+          "Could not load";
+
+        message.textContent =
+          "Could not load appointment details. Check whether Spring Boot is running on port 8080.";
+      }
+    }
+
+    loadRationDetails();
+  </script>
+</body>
+</html>

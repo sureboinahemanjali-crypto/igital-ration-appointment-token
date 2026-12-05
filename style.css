@@ -1,0 +1,317 @@
+/* =====================================
+   DIGITAL RATION - NEW DASHBOARD DESIGN
+===================================== */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+/* Common Font for All Pages */
+body,
+button,
+input,
+select,
+textarea {
+    font-family: 'Poppins', sans-serif;
+}
+body.dashboard-page {
+  background: #f5f6f0;
+}
+
+.dashboard-container {
+  max-width: 900px;
+  padding: 18px 24px 30px;
+}
+
+/* Header */
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 22px;
+  text-align: left;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6efe9;
+  border-radius: 14px;
+  font-size: 26px;
+}
+
+.brand h2 {
+  color: #1b3a31;
+  font-size: 1.15rem;
+}
+
+.brand p {
+  color: #5f6b64;
+  font-size: 0.78rem;
+  margin-top: 3px;
+}
+
+.logout-btn {
+  border: 1px solid #dfe5df;
+  background: #fff;
+  color: #264a3f;
+  padding: 10px 15px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Welcome section */
+
+.welcome-section {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #264a3f;
+  color: #fff;
+  padding: 32px;
+  border-radius: 22px;
+  min-height: 235px;
+}
+
+.welcome-label {
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  color: #d0dfd5;
+  font-weight: 600;
+}
+
+.welcome-section h1 {
+  font-size: 2rem;
+  line-height: 1.35;
+  margin-top: 12px;
+}
+
+.welcome-section h1 span {
+  color: #d6e8d9;
+}
+
+.welcome-description {
+  color: #e0e9e3;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  max-width: 360px;
+  line-height: 1.6;
+}
+
+.ration-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 20px;
+  font-size: 0.78rem;
+  color: #d0dfd5;
+}
+
+.ration-card-info strong {
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.welcome-illustration {
+  font-size: 6rem;
+  opacity: 0.9;
+  padding: 10px;
+}
+
+/* Services */
+
+.dashboard-content {
+  padding: 30px 0 24px;
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2 {
+  color: #1b3a31;
+  font-size: 1.35rem;
+}
+
+.section-heading p {
+  color: #5f6b64;
+  font-size: 0.85rem;
+  margin-top: 5px;
+}
+
+/* Service cards */
+
+.dashboard-page .grid {
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.dashboard-page .tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 24px;
+  min-height: 175px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e2e8e2;
+  box-shadow: 0 4px 14px rgba(38, 74, 63, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dashboard-page .tile:hover {
+  background: #fff;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(38, 74, 63, 0.10);
+}
+
+.dashboard-page .tile .ico {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #e6efe9;
+  font-size: 1.6rem;
+  margin-bottom: 16px;
+}
+
+.tile-title {
+  color: #1b3a31;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.tile-description {
+  color: #68756e;
+  font-size: 0.8rem;
+  margin-top: 7px;
+  line-height: 1.5;
+}
+
+.tile-arrow {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  color: #264a3f;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+/* Bottom navigation */
+
+.dashboard-page .bottom-nav {
+  position: static;
+  margin: 15px 0 0;
+  border: 1px solid #e0e6e0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(38, 74, 63, 0.05);
+}
+
+.dashboard-page .bottom-nav a {
+  padding: 12px 4px;
+}
+
+.dashboard-page .bottom-nav a.active {
+  background: #e6efe9;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+
+  .dashboard-container {
+    padding: 12px 16px 20px;
+  }
+
+  .dashboard-header {
+    padding-bottom: 18px;
+  }
+
+  .welcome-section {
+    min-height: 220px;
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .welcome-section h1 {
+    font-size: 1.65rem;
+  }
+
+  .welcome-description {
+    max-width: 260px;
+    font-size: 0.82rem;
+  }
+
+  .welcome-illustration {
+    font-size: 3.5rem;
+    padding: 0;
+  }
+
+  .dashboard-content {
+    padding-top: 25px;
+  }
+
+  .dashboard-page .grid {
+    gap: 12px;
+  }
+
+  .dashboard-page .tile {
+    min-height: 165px;
+    padding: 17px 13px;
+  }
+
+  .dashboard-page .tile .ico {
+    width: 42px;
+    height: 42px;
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+  }
+
+  .tile-title {
+    font-size: 0.88rem;
+  }
+
+  .tile-description {
+    font-size: 0.73rem;
+  }
+
+  .tile-arrow {
+    right: 13px;
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .welcome-illustration {
+    display: none;
+  }
+
+  .dashboard-page .tile {
+    padding: 14px 10px;
+  }
+}
+select {
+    font-size: 16px !important;
+    padding: 12px;
+    min-height: 48px;
+}
+
+select option {
+    font-size: 16px !important;
+    padding: 10px;
+}
